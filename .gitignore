@@ -1,0 +1,39 @@
+Ignore Python cache files
+
+pycache/
+*.pyc
+
+Ignore local virtual environment
+
+.venv/
+venv/
+ENV/
+
+--- FormatronAI Specific ---
+
+Ignore the entire 'output' folder
+
+formatronai_system/output/
+
+Ignore all large data folders inside 'dataset'
+
+This is the most important part
+
+formatronai_system/dataset/annotated/
+formatronai_system/dataset/generated/
+formatronai_system/dataset/samples/
+
+But DO NOT ignore the templates!
+
+This line "un-ignores" the .json files in your templates folder.
+
+!formatronai_system/dataset/templates/*.json
+
+We will handle .doc and .docx files with Git LFS, but if you want to
+
+ignore all of them except the ones in the templates folder:
+
+.doc
+.docx
+!formatronai_system/dataset/templates/.doc
+!formatronai_system/dataset/templates/.docx

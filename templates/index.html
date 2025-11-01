@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormatronAI - ML-Powered Document Formatter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 FormatronAI</h1>
+            <p class="subtitle">ML-Powered Document Formatting System</p>
+            <div>
+                <span class="badge">✨ Deep Learning</span>
+                <span class="badge">🎯 Smart Detection</span>
+                <span class="badge">📊 IEEE/ACM/APA</span>
+            </div>
+            <div class="ml-status {{ 'active' if ml_available else 'inactive' }}">
+                {{ '🟢 ML Model Active' if ml_available else '🔴 ML Model Not Loaded' }}
+            </div>
+        </div>
+        
+        <div class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% if not ml_available %}
+            <div class="info-box">
+                <strong>ℹ️ ML Model Not Available</strong><br>
+                Run training first: <code>python formatronai_ml.py --train</code>
+                <br>The system will still work with basic template extraction.
+            </div>
+            {% endif %}
+            
+            <form id="uploadForm" action="/process" method="POST" enctype="multipart/form-data">
+                <!-- Mode Selection -->
+                <div class="mode-selector">
+                    <div class="mode-card active" onclick="selectMode('template')" id="mode-template">
+                        <div class="mode-icon">📋</div>
+                        <div class="mode-title">Use Predefined Template</div>
+                        <div class="mode-desc">IEEE, ACM, APA, or custom saved templates</div>
+                        <input type="radio" name="mode" value="template" checked style="display:none;">
+                    </div>
+                    
+                    <div class="mode-card" onclick="selectMode('custom')" id="mode-custom">
+                        <div class="mode-icon">📄</div>
+                        <div class="mode-title">Extract from Document</div>
+                        <div class="mode-desc">Upload any formatted document as template</div>
+                        <input type="radio" name="mode" value="custom" style="display:none;">
+                    </div>
+                </div>
+                
+                <!-- Template Selection (Mode 1) -->
+                <div id="template-selection" class="template-selector">
+                    <h3>📚 Select Template</h3>
+                    <div class="template-grid">
+                        {% for template in available_templates %}
+                        <div class="template-option" onclick="selectTemplate('{{ template }}')">
+                            <div style="font-size: 2em; margin-bottom: 10px;">
+                                {% if 'IEEE' in template %}📘
+                                {% elif 'APA' in template %}📗
+                                {% elif 'ACM' in template %}📙
+                                {% else %}📕{% endif %}
+                            </div>
+                            <strong>{{ template }}</strong>
+                            <input type="radio" name="template_name" value="{{ template }}" style="display:none;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Custom Template Upload (Mode 2) -->
+                <div id="custom-template" class="upload-section hidden">
+                    <h3>📋 Upload Template Document</h3>
+                    <p>Upload a well-formatted document (IEEE paper, journal template, etc.)</p>
+                    <input type="file" id="template_file" name="template_file" class="file-input" accept=".docx">
+                    <label for="template_file" class="file-label">Choose Template File</label>
+                    <div id="template-info" class="file-info"></div>
+                </div>
+                
+                <!-- Original Document Upload -->
+                <div class="upload-section">
+                    <h3>📄 Upload Document to Format</h3>
+                    <p>Upload your research paper, essay, or any document</p>
+                    <input type="file" id="paper_file" name="paper_file" class="file-input" accept=".docx" required>
+                    <label for="paper_file" class="file-label">Choose Document</label>
+                    <div id="paper-info" class="file-info"></div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    🚀 Format Document
+                </button>
+                
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill"></div>
+                </div>
+            </form>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🧠</div>
+                    <h4>ML-Powered Detection</h4>
+                    <p>Deep learning identifies sections automatically</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🎯</div>
+                    <h4>Precise Formatting</h4>
+                    <p>Title: 24pt, Abstract: 14pt bold, Body: 12pt</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📐</div>
+                    <h4>Complex Layouts</h4>
+                    <p>Two-column, margins, spacing, alignment</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <h4>Template Extraction</h4>
+                    <p>Learn from any formatted document</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

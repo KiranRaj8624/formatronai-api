@@ -1,0 +1,17 @@
+#Flask Web Server
+
+Flask
+gunicorn
+werkzeug
+
+#Document Processing
+
+python-docx
+docx2pdf
+
+#ML Model & Data Processing
+
+torch
+transformers
+scikit-learn
+numpy
